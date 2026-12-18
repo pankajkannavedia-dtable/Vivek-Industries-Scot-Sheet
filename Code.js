@@ -7,9 +7,15 @@ const SPREADSHEET_URL = 'https://docs.google.com/spreadsheets/d/1X9OjpZWjI9Yo2Jy
 const LOGO_URL        = '';   // Optional: direct URL to your logo image
 
 // ─── ENTRY POINT ────────────────────────────────────────────────────────────
-function doGet() {
-  return HtmlService
-    .createHtmlOutputFromFile('Index')
+// ?sso=<token> is handed over by the Central Hub. Apps Script serves the page
+// inside a sandboxed iframe, so the browser cannot see the query string:
+// we inject the token into the HTML here instead.
+function doGet(e) {
+  const sso = (e && e.parameter && e.parameter.sso) ? String(e.parameter.sso) : '';
+  const out = HtmlService.createHtmlOutputFromFile('Index');
+  const safe = JSON.stringify(sso).replace(/</g, '\\u003c');
+  out.setContent(out.getContent().replace('__SSO_TOKEN__', () => safe));
+  return out
     .setTitle('SCOT Sheet')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
@@ -111,10 +117,152 @@ function _getUserPermissions() {
   }
 }
 
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  CENTRAL HUB AUTH  (SSO + standalone login)
+//  Reads the Hub's AUTH_* sheets (read, plus marking SSO tokens as used).
+//  Identity ALWAYS comes from the server-side session, never from the client.
+// ═══════════════════════════════════════════════════════════════════════════
+const AUTH_SS_ID     = '1i6HBTqGBdfNYPJUTQdYXxwOYnpq-9rNzzTR-bSHo2Kk'; // Hub spreadsheet
+const SCOT_SYSTEM_ID = 'SCOT';          // SYSTEM_ID of this app in the Hub's AUTH_SYSTEMS
+const SESSION_SECS   = 21600;           // 6 h (CacheService maximum)
+const SSO_MAX_AGE_MS = 60000;           // token must be used within 60 s
+
+// ── WHAT EACH HUB ROLE CAN DO IN THIS APP ───────────────────────────────────
+// Key = ROLE_CODE in the Hub's AUTH_ROLES sheet (for SYSTEM_ID = SCOT).
+// Change the true/false values here to change what a role sees.
+const SCOT_ROLE_PERMS = {
+  ADMIN:   { canViewMain:true,  canViewCalling:true,  canEditClients:true,  canLogCalls:true,  canApplyDateFilter:true  }, // everything
+  MANAGER: { canViewMain:true,  canViewCalling:true,  canEditClients:false, canLogCalls:true,  canApplyDateFilter:true  },
+  CALLER:  { canViewMain:false, canViewCalling:true,  canEditClients:false, canLogCalls:true,  canApplyDateFilter:false }, // calling dashboard only
+  VIEWER:  { canViewMain:true,  canViewCalling:true,  canEditClients:false, canLogCalls:false, canApplyDateFilter:false }, // read-only
+};
+
+function _s(v)  { return String(v == null ? '' : v).trim(); }
+function _lc(v) { return _s(v).toLowerCase(); }
+function _isTrue(v) { if (v === true) return true; const t = _lc(v); return t === 'true' || t === 'yes' || t === '1' || t === 'y'; }
+
+function _authRows(name) {
+  const sh = SpreadsheetApp.openById(AUTH_SS_ID).getSheetByName(name);
+  if (!sh || sh.getLastRow() < 2) return [];
+  const d = sh.getDataRange().getValues();
+  const h = d.shift().map(_s);
+  return d.filter(r => r.some(c => c !== '' && c != null))
+          .map(r => { const o = {}; h.forEach((k, i) => o[k] = r[i]); return o; });
+}
+
+function _activeNow(from, to) {
+  const now = new Date();
+  if (from instanceof Date && now < from) return false;
+  if (to instanceof Date) { const t = new Date(to); t.setHours(23,59,59,999); if (now > t) return false; }
+  return true;
+}
+
+// Resolve hub user + their role for this system -> {ok, error, user, roleCode, roleName, perms}
+function _resolveScotUser(email, user) {
+  user = user || _authRows('AUTH_USERS').find(u => _lc(u['EMAIL']) === email);
+  if (!user) return { ok:false, error:'Your email is not registered in the Hub.' };
+  if (_lc(user['STATUS']) !== 'active') return { ok:false, error:'Your account is ' + (_s(user['STATUS']) || 'inactive') + '.' };
+
+  const isSuper = _isTrue(user['IS_SUPER_ADMIN']);
+  let roleCode = '', roleName = '';
+
+  const acc = _authRows('AUTH_USER_ACCESS').find(r =>
+    _lc(r['EMAIL']) === email && _s(r['SYSTEM_ID']) === SCOT_SYSTEM_ID &&
+    _lc(r['STATUS']) === 'active' && _activeNow(r['VALID_FROM'], r['VALID_TO']));
+  if (acc) {
+    const role = _authRows('AUTH_ROLES').find(r => _s(r['ROLE_ID']) === _s(acc['ROLE_ID']) && _lc(r['STATUS']) !== 'inactive');
+    if (role) {
+      roleCode = _s(role['ROLE_CODE']).toUpperCase();
+      roleName = _s(role['ROLE_NAME']) || roleCode;
+      if (_isTrue(role['IS_SYSTEM_ADMIN'])) roleCode = 'ADMIN';
+    }
+  }
+  if (!roleCode && isSuper) { roleCode = 'ADMIN'; roleName = 'Super Admin'; }
+  if (isSuper) { roleCode = 'ADMIN'; if (!roleName) roleName = 'Super Admin'; }
+  if (!roleCode) return { ok:false, error:'You do not have access to SCOT Sheet.' };
+
+  const perms = SCOT_ROLE_PERMS[roleCode];
+  if (!perms) return { ok:false, error:'Role "' + roleCode + '" is not configured for SCOT Sheet.' };
+  return { ok:true, user, roleCode, roleName, perms: Object.assign({}, perms) };
+}
+
+function _newSession(email, r, source) {
+  const key = Utilities.getUuid() + Utilities.getUuid().replace(/-/g, '');
+  const name = _s(r.user['FULL_NAME']) || email;
+  const rec = { email, name, role: r.roleCode, roleName: r.roleName, perms: r.perms, source };
+  CacheService.getScriptCache().put('scot_sess_' + key, JSON.stringify(rec), SESSION_SECS);
+  return { success:true, session: Object.assign({ key }, rec) };
+}
+
+/** Returns the caller's permissions from the server-side session or throws SESSION_EXPIRED. */
+function _perms(key) {
+  const raw = key ? CacheService.getScriptCache().get('scot_sess_' + String(key)) : null;
+  if (!raw) throw new Error('SESSION_EXPIRED');
+  const rec = JSON.parse(raw);
+  return Object.assign({ role: rec.role, email: rec.email, name: rec.name }, rec.perms);
+}
+
+/** Hub SSO: single-use, <=60 s token from AUTH_SSO_TOKENS. */
+function consumeSSOToken(arg) {
+  const lock = LockService.getScriptLock();
+  try {
+    const token = _s(arg && arg.token);
+    if (!token) return { success:false, error:'Missing sign-in token.' };
+    lock.waitLock(10000);
+    const sh = SpreadsheetApp.openById(AUTH_SS_ID).getSheetByName('AUTH_SSO_TOKENS');
+    if (!sh || sh.getLastRow() < 2) return { success:false, error:'Sign-in token not found.' };
+    const d = sh.getDataRange().getValues();
+    const h = d[0].map(_s);
+    const c = n => h.indexOf(n);
+    let row = -1;
+    for (let i = 1; i < d.length; i++) if (_s(d[i][c('TOKEN')]) === token) { row = i; break; }
+    if (row < 0) return { success:false, error:'Sign-in token is invalid.' };
+    const rec = d[row];
+    if (_isTrue(rec[c('USED')])) return { success:false, error:'Sign-in token was already used.' };
+    sh.getRange(row + 1, c('USED') + 1).setValue(true);      // single use, burn it first
+    SpreadsheetApp.flush();
+    const exp = rec[c('EXPIRES_AT')], created = rec[c('CREATED_AT')];
+    if (!(exp instanceof Date) || exp.getTime() < Date.now()) return { success:false, error:'Sign-in token has expired. Open the app from the Hub again.' };
+    if (created instanceof Date && exp.getTime() - created.getTime() > SSO_MAX_AGE_MS + 1000) return { success:false, error:'Sign-in token is invalid.' };
+    if (_s(rec[c('SYSTEM_ID')]) !== SCOT_SYSTEM_ID) return { success:false, error:'Sign-in token was issued for a different system.' };
+    const email = _lc(rec[c('EMAIL')]);
+    const r = _resolveScotUser(email);
+    if (!r.ok) return { success:false, error:r.error };
+    return _newSession(email, r, 'hub');
+  } catch (e) {
+    return { success:false, error:'Hub sign-in failed: ' + e.message };
+  } finally { try { lock.releaseLock(); } catch (x) {} }
+}
+
+/** Standalone login against the Hub's AUTH_USERS (EMAIL + PASSWORD). */
+function loginWithPassword(arg) {
+  try {
+    const email = _lc(arg && arg.email), pw = _s(arg && arg.password);
+    if (!email || !pw) return { success:false, error:'Enter your email and password.' };
+    const cache = CacheService.getScriptCache(), fk = 'scot_fail_' + email;
+    if (Number(cache.get(fk) || 0) >= 5) return { success:false, error:'Too many attempts. Try again in 15 minutes.' };
+    const user = _authRows('AUTH_USERS').find(u => _lc(u['EMAIL']) === email);
+    if (!user || _s(user['PASSWORD']) === '' || _s(user['PASSWORD']) !== pw) {
+      cache.put(fk, String(Number(cache.get(fk) || 0) + 1), 900);
+      return { success:false, error:'Incorrect email or password.' };
+    }
+    cache.remove(fk);
+    const r = _resolveScotUser(email, user);
+    if (!r.ok) return { success:false, error:r.error };
+    return _newSession(email, r, 'standalone');
+  } catch (e) { return { success:false, error:e.message }; }
+}
+
+function endSession(key) {
+  try { if (key) CacheService.getScriptCache().remove('scot_sess_' + String(key)); } catch (e) {}
+  return { success:true };
+}
+
 // ─── READ DATA (now includes permissions + historical orders) ─────────────────
-function getAllData() {
+function getAllData(sessionKey) {
  try {
-  const perms = _getUserPermissions();
+  const perms = _perms(sessionKey);
   if (!perms.canViewMain && !perms.canViewCalling) throw Error('Dashboard access required.');
   const tally = SpreadsheetApp.openById('1VXdArjWW0vmalRnWLPvy-C9yqbYHUv0lylBGx2gG2c8');
   const customers = readPilotRows_(tally,'Customers',['Customer Name (#10)','Customer Number (#11)','Contact Person','Payment Terms / Credit Period (#18)','Notes']);
@@ -137,9 +285,9 @@ function getAllData() {
     historical:[['DATE','CUSTOMER_NAME','INVOICE_VALUE'],...bills.values()],orders:[],items:[]};
  } catch(e){return {success:false,error:e.message};}
 }
-function getCallLogs() {
+function getCallLogs(sessionKey) {
   try {
-    const p = _getUserPermissions(); if (!p.canViewCalling && !p.canViewMain) throw Error("Dashboard access required.");
+    const p = _perms(sessionKey); if (!p.canViewCalling && !p.canViewMain) throw Error("Dashboard access required.");
     const ss = _getSpreadsheet();
     const sh = ss.getSheetByName('CALL_LOG');
     if (!sh || sh.getLastRow() <= 1) return { success: true, logs: [] };
@@ -162,9 +310,9 @@ function getCallLogs() {
 }
 
 // ─── WRITE: CALL LOG (permission checked server-side) ────────────────────────
-function saveCallLog(entry) {
+function saveCallLog(entry, sessionKey) {
   try {
-    const perms = _getUserPermissions();
+    const perms = _perms(sessionKey);
     if (!perms.canLogCalls) {
       return { success: false, error: 'You do not have permission to log calls.' };
     }
