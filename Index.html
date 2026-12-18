@@ -183,8 +183,9 @@ body.sb-collapsed .main{margin-left:0}
 .tbl td{padding:12px 10px;border:var(--grid);text-align:center;color:var(--text-2);font-size:1.02rem;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:default;transition:background .15s}
 .tbl td[data-full]:hover{background:var(--tint-accent);color:var(--text-1)}
 .tbl tbody tr:hover{background:rgba(255,255,255,.55)}
-.tbl td:last-child:has(button){padding:0}
-.tbl td:last-child button{width:100%;height:100%;min-height:44px;border:0;box-shadow:none}
+.tbl td:last-child:has(button){padding:8px 10px}
+.tbl td:last-child button{width:auto;min-width:108px;height:38px;min-height:38px;padding:0 18px;font-size:.78rem;letter-spacing:.5px;text-transform:uppercase;box-shadow:0 4px 12px rgba(26,74,110,.28)}
+.tbl td:last-child button.bedit{box-shadow:var(--shadow-soft);text-transform:none;font-size:.85rem}
 .tp{color:var(--text-1)!important;font-weight:700}
 .tg{color:var(--accent4)!important;font-weight:700}
 .tm{font-variant-numeric:tabular-nums}
@@ -376,6 +377,62 @@ body.loading .sb-avatar{color:transparent}
 }
 @media(max-width:900px){.fg-search{grid-column:1/-1}}
 
+/* ═══ MODALS: fully opaque, no background bleed-through ═══ */
+.mbox{background:#f0f7fb!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.mbox .ii,.mbox .sp,.mbox .ro-item{background:#ffffff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.mbox .ob,.mbox .fld,.mbox .dinp,.mbox textarea,.mbox input[type=date]{background:#ffffff!important}
+.mbox .sku-tbl td{background:#ffffff}
+.mhdr{background:#f0f7fb!important}
+
+/* solid mask behind the fixed top bar so scrolling content never shows above/around it */
+.topbar::before{content:'';position:absolute;z-index:-1;left:-6px;right:-6px;top:-6px;height:calc(100% + 10px);background:#bcd9e9}
+@media(max-width:900px){.topbar::before{left:0;right:0;top:0;height:100%}}
+.calhd{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:4px}
+.caldt{font-size:1.05rem;font-weight:700;color:var(--text-1)}
+.caldt .t{margin-left:12px;color:var(--accent);font-variant-numeric:tabular-nums}
+
+/* ═══ BIGGER MODALS + HISTORY ═══ */
+.mbox{max-width:1120px!important;font-size:1.04rem}
+.mbody-h{padding:18px 26px 22px}
+.hs-sum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.hs-sum .ii{flex:1;min-width:150px}
+.hs-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
+.hs-tbl th{padding:11px 10px;background:#dbe8f1;border:var(--grid);font-size:.72rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--accent);text-align:center}
+.hs-tbl td{padding:12px 12px;border:var(--grid);background:#fff;color:var(--text-1);font-size:1rem;vertical-align:top;word-break:break-word}
+.hs-tbl td.c{text-align:center;white-space:nowrap}
+.hs-note{white-space:pre-wrap;line-height:1.5}
+.hs-empty{padding:48px;text-align:center;color:var(--text-3);font-weight:600;font-size:1.05rem;background:#fff;border:var(--grid)}
+.bhist{height:38px;min-height:38px;padding:0 14px;margin-left:6px;font-size:.8rem;text-transform:none}
+@media(max-width:680px){.bhist{margin:6px 0 0;width:100%}.hs-tbl,.hs-tbl tbody,.hs-tbl tr,.hs-tbl td{display:block;width:100%}.hs-tbl thead{display:none}.hs-tbl tr{border:var(--grid);margin-bottom:10px}.hs-tbl td{border:0;border-bottom:1px dashed var(--border);text-align:left!important;white-space:normal!important}.hs-tbl td::before{content:attr(data-label);display:block;font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-3);margin-bottom:3px}}
+
+/* ═══ MODALS on mobile / tablet ═══ */
+.mbox{overflow-x:hidden}
+@media(max-width:900px){
+  .mov{align-items:center;padding:12px}
+  .mbox{max-width:760px!important;width:100%;max-height:92vh;max-height:92dvh;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .mhdr{padding:14px 16px 12px}
+  .mhdr>div:first-child{min-width:0}
+  .mhdr .mt{font-size:1.2rem;line-height:1.25;overflow-wrap:anywhere}
+  .mbdy,.mbody-h{padding:14px 16px}
+  .mftr{position:sticky;bottom:0;z-index:2;background:#f0f7fb;padding:12px 16px calc(12px + env(safe-area-inset-bottom));gap:10px}
+  .mftr>button{flex:1;min-width:0}
+  .sku-tbl{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .mbox img,.mbox table,.mbox textarea,.mbox input{max-width:100%}
+}
+@media(max-width:680px){
+  .mov{align-items:flex-end;padding:0}
+  .mbox{max-width:none!important;max-height:94vh;max-height:94dvh}
+  .og{grid-template-columns:1fr 1fr}
+  .ob{padding:12px 6px;font-size:.92rem}
+}
+
+/* log-call info grid (responsive; was inline) */
+.ig-log{grid-template-columns:2fr 1fr 1fr 1fr 1fr}
+.ig-log .rem{grid-column:span 3}
+.ig .ii{min-width:0}.ig .iv{overflow-wrap:anywhere}
+@media(max-width:900px){.ig.ig-log{grid-template-columns:1fr 1fr 1fr}.ig.ig-log>.fl,.ig.ig-log>.hl,.ig.ig-log>.rem{grid-column:1/-1!important}}
+@media(max-width:680px){.ig.ig-log{grid-template-columns:1fr 1fr!important;gap:8px}.ig.ig-log>.fl,.ig.ig-log>.hl,.ig.ig-log>.rem{grid-column:1/-1!important}.ig.ig-log .ii.fl .iv{font-size:1.2rem!important}.ig.ig-log .hl .iv{font-size:1.15rem}}
+
 #shell{display:none}body.authed #shell{display:block}
 body:not(.authed){overflow:hidden}
 </style>
@@ -445,6 +502,8 @@ body:not(.authed){overflow:hidden}
 
 <!-- LOG CALL MODAL -->
 <div id="lcmov" class="mov" onclick="handleLcOv(event)"><div class="mbox" id="lcbox"></div></div>
+<!-- CALL HISTORY MODAL -->
+<div id="hsmov" class="mov" onclick="if(event.target===this)closeHistory()"><div class="mbox" id="hsbox"></div></div>
 <!-- EDIT MODAL -->
 <div id="edmov" class="mov" onclick="handleEdOv(event)"><div class="mbox" id="edbox"></div></div>
 <!-- CELL TOOLTIP -->
@@ -470,9 +529,9 @@ const S={
   calFilter:null, // null=all, or tile id string
   searchMain:'',
   searchCalling:'',
-  showFilters:true,
-  fm:{pay:'',trn:'',fup:'',ord:'',amin:'',amax:'',lo1:'',lo2:''},
-  fc:{out:'',st:'',od1:'',od2:''},
+  showFilters:true,showFuture:false,
+  fm:{pay:'',trn:'',fup:'',ord:'',amin:'',amax:'',lo1:'',lo2:'',fd1:'',fd2:''},
+  fc:{out:'',st:'',od1:'',od2:'',nf1:'',nf2:''},
   calSortKey:'companyName', calSortDir:'asc',
   // log call
   mc:null,mOut:'',mFup:'',mOther:'',mNote:'',saving:false,
@@ -616,6 +675,11 @@ function callingData(clients){
     // keeps the party due — so it stays in the calling list immediately.
     if(ll.outcome==='WHATSAPP_SENT' || ll.outcome==='ORDER_PLACED') return c.callingDate;
     if(ll.outcome==='FOLLOW_UP')    return ll.followUpDate ? pD(ll.followUpDate) : new Date();
+    // No Answer → call again on the next working day (Mon–Sat; Sunday is off), counted from the day it was logged
+    if(ll.outcome==='NO_ANSWER'){
+      const base=new Date(ll.timestamp);base.setHours(0,0,0,0);
+      return noSun(aD(base,1));
+    }
     // All other outcomes → due today (stays at top of list)
     return new Date();
   };
@@ -669,7 +733,7 @@ function buildMainRows(clients){
       ${td('Payment Terms',c.paymentTerms,payTag)}
       ${td('Transport Terms',c.deliveryTerms,esc(c.deliveryTerms)||'—')}
       ${td('Remarks',c.remarks,esc(c.remarks)||'—')}
-      ${S.perms.canEditClients?`<td data-label="" style="white-space:nowrap"><button class="bedit" onclick="openEditByName('${esc(c.companyName)}')">✏ Edit</button></td>`:'<td></td>'}
+      <td data-label="" style="white-space:nowrap"><button class="bedit bhist" style="margin-left:0" onclick="openHistory('main',${clients.indexOf(c)})" title="View past calls">🕘 History</button>${S.perms.canEditClients?` <button class="bedit bhist" onclick="openEditByName('${esc(c.companyName)}')">✏ Edit</button>`:''}</td>
     </tr>`;
   }).join('');
 }
@@ -693,8 +757,8 @@ function buildCalRows(baseList,filtered,src){
       <td data-label="Last Outcome" style="white-space:nowrap">${outH}</td>
       <td data-label="Outcome Date" style="white-space:nowrap;color:var(--mid);font-size:13px">${c.lastOutDate?fD(pD(c.lastOutDate)):'—'}</td>
       <td data-label="Status" style="white-space:nowrap">${stPill(c)}</td>
-      <td data-label="Next Follow-Up">${(c.lastOut==='FOLLOW_UP'&&c.lastFup)?fD(pD(c.lastFup)):'—'}</td>
-      <td data-label="">${S.perms.canLogCalls?`<button class="blg" onclick="openLogCallFrom('${logSrc}',${origIdx})">Log Call</button>`:'<span style="color:var(--dim);font-size:12px">No access</span>'}</td>
+      <td data-label="Next Follow-Up">${(c.lastOut==='FOLLOW_UP'&&c.lastFup)?fD(pD(c.lastFup)):(c.effDate&&dayMs(c.effDate)>new Date().setHours(0,0,0,0)?fD(c.effDate):'—')}</td>
+      <td data-label="">${S.perms.canLogCalls?`<button class="blg" onclick="openLogCallFrom('${logSrc}',${origIdx})">Log Call</button> <button class="bedit bhist" onclick="openHistory('${logSrc}',${origIdx})" title="View past calls">🕘 History</button>`:`<button class="bedit bhist" onclick="openHistory('${logSrc}',${origIdx})" title="View past calls">🕘 History</button>`}</td>
     </tr>`;
   }).join('');
 }
@@ -721,12 +785,14 @@ function onSearchCalling(val){
     'fupD':c=>c.lastOut==='FOLLOW_UP',
     ...Object.fromEntries(OC.map(o=>[o.id,c=>c.lastOut===o.id])),
   };
-  const baseList=S.calFilter==='all'?enriched:p;
-  const tileFilt=S.calFilter?baseList.filter(TILE_FILTERS[S.calFilter]||TILE_FILTERS.total):p;
+  const useEnr=S.calFilter==='all'||S.showFuture;
+  const baseList=useEnr?enriched:p;
+  const eligible=S.calFilter==='all'?baseList:(S.showFuture?baseList.filter(c=>c.effDate):baseList);
+  const tileFilt=S.calFilter?eligible.filter(TILE_FILTERS[S.calFilter]||TILE_FILTERS.total):eligible;
   const searched=applyCalF(searchFilter(tileFilt,val,['companyName','mobileNo']));updFBadge();
   const tbody=document.getElementById('cal-tbody');
   const cnt=document.getElementById('cal-count');
-  const src=S.calFilter==='all'?'enriched':'pend';
+  const src=useEnr?'enriched':'pend';
   if(tbody) tbody.innerHTML=searched.length?buildCalRows(baseList,tileFilt,src):`<tr><td colspan="7" class="es">No matching calls.</td></tr>`;
   if(cnt) cnt.textContent=`${searched.length} of ${tileFilt.length} shown`;
 }
@@ -752,8 +818,13 @@ const isoMs=v=>v?new Date(v+'T00:00:00').getTime():null;
 function mainList(clients){
   return applyMainF(searchFilter(sortClients(clients),S.searchMain,['companyName','mobileNo','paymentTerms','deliveryTerms','remarks']));
 }
+function nextFup(c){
+  if(c.lastOut==='FOLLOW_UP'&&c.lastFup)return dayMs(c.lastFup);
+  const d=dayMs(c.effDate);return d!==null&&d>new Date().setHours(0,0,0,0)?d:null;
+}
 function applyMainF(list){
   const f=S.fm,t0=new Date().setHours(0,0,0,0);
+  const fa=isoMs(f.fd1),fb=isoMs(f.fd2);
   const a=isoMs(f.lo1),b=isoMs(f.lo2),mn=f.amin===''?null:+f.amin,mx=f.amax===''?null:+f.amax;
   return list.filter(c=>{
     if(f.pay&&c.paymentTerms!==f.pay)return false;
@@ -766,6 +837,12 @@ function applyMainF(list){
         if(f.fup==='due'&&d>t0)return false;
         if(f.fup==='up'&&d<=t0)return false;
       }
+    }
+    if(fa!==null||fb!==null){
+      const d=dayMs(c.callingDate);
+      if(d===null)return false;
+      if(fa!==null&&d<fa)return false;
+      if(fb!==null&&d>fb)return false;
     }
     if(f.ord==='yes'&&!c.orderCount)return false;
     if(f.ord==='no'&&c.orderCount)return false;
@@ -782,8 +859,14 @@ function applyMainF(list){
 }
 function applyCalF(list){
   const f=S.fc,t0=new Date().setHours(0,0,0,0);
-  const a=isoMs(f.od1),b=isoMs(f.od2);
+  const a=isoMs(f.od1),b=isoMs(f.od2),na=isoMs(f.nf1),nb=isoMs(f.nf2);
   return list.filter(c=>{
+    if(na!==null||nb!==null){
+      const d=nextFup(c);
+      if(d===null)return false;
+      if(na!==null&&d<na)return false;
+      if(nb!==null&&d>nb)return false;
+    }
     if(f.out){if(f.out==='FIRST'){if(c.lastOut)return false;}else if(c.lastOut!==f.out)return false;}
     if(f.st){
       const d=dayMs(c.effDate);
@@ -817,24 +900,42 @@ function filterPanel(sc,list,shown,total){
       <input class="srch" type="text" placeholder="${m?'Search party name, mobile, payment terms…':'Search party name or mobile…'}" value="${esc(m?S.searchMain:S.searchCalling)}" oninput="${m?'onSearchMain':'onSearchCalling'}(this.value)"></div></div>`;
   const sk=m?S.sortKey:S.calSortKey,sd=m?S.sortDir:S.calSortDir;
   const sortSel=`<div class="fg fg-sort"><label>Sort by</label><select class="fsel" onchange="mobSort('${sc}',this.value)">${(m?M_SORT:C_SORT).map(([k,l])=>['asc','desc'].map(d=>`<option value="${k}|${d}"${k===sk&&d===sd?' selected':''}>${l} ${d==='asc'?'↑':'↓'}</option>`).join('')).join('')}</select></div>`;
-  let fields;
+  const has=(arr,v)=>arr.includes(v);
+  const sel=(sc2,k,label,vals,cur)=>{ // vals: [[v,l],...] only those present; hide when <2 choices (unless a value is active)
+    return (vals.length>=2||cur)?fSel(sc2,k,label,[['','All'],...vals],cur):'';
+  };
+  const rng=(arr)=>{const n=arr.filter(x=>x!=null&&!isNaN(x));return n.length?[Math.min(...n),Math.max(...n)]:null;};
+  const iso=ms=>new Date(ms-new Date(ms).getTimezoneOffset()*60000).toISOString().slice(0,10);
+  const dateIn=(sc2,k,label,cur,r)=>r?`<div class="fg"><label>${label}</label><input class="dinp" type="date" value="${esc(cur)}" min="${iso(r[0])}" max="${iso(r[1])}" oninput="setF('${sc2}','${k}',this.value)"></div>`:'';
+  const t0=new Date().setHours(0,0,0,0);
+  let fields='';
   if(m){
-    fields=fSel('m','pay','Payment Terms',[['','All'],...distinct(list,'paymentTerms')],f.pay)
-      +fSel('m','trn','Transport',[['','All'],...distinct(list,'deliveryTerms')],f.trn)
-      +fSel('m','fup','Follow-up',[['','All'],['due','Due / Overdue'],['up','Upcoming'],['none','No date']],f.fup)
-      +fSel('m','ord','Orders in period',[['','All'],['yes','Has orders'],['no','No orders']],f.ord)
-      +fIn('m','amin','Avg. Order ≥','number',f.amin,'Min ₹')
-      +fIn('m','amax','Avg. Order ≤','number',f.amax,'Max ₹')
-      +fIn('m','lo1','Last Order From','date',f.lo1)
-      +fIn('m','lo2','Last Order To','date',f.lo2);
+    const fupSt=list.map(c=>{const d=dayMs(c.callingDate);return d===null?'none':d<=t0?'due':'up';});
+    const ordSt=list.map(c=>c.orderCount?'yes':'no');
+    const pick=(all,present)=>all.filter(([v])=>has(present,v));
+    const avg=rng(list.filter(c=>c.avgOrderSize>0).map(c=>c.avgOrderSize));
+    const lo=rng(list.map(c=>dayMs(c.lastOrderDate)));
+    const fd=rng(list.map(c=>dayMs(c.callingDate)));
+    fields=''
+      +sel('m','pay','Payment Terms',distinct(list,'paymentTerms'),f.pay)
+      +sel('m','trn','Transport',distinct(list,'deliveryTerms'),f.trn)
+      +sel('m','fup','Follow-up',pick([['due','Due / Overdue'],['up','Upcoming'],['none','No date']],fupSt),f.fup)
+      +sel('m','ord','Orders in period',pick([['yes','Has orders'],['no','No orders']],ordSt),f.ord)
+      +(avg?fIn('m','amin','Avg. Order ≥','number',f.amin,'₹'+Math.floor(avg[0]))+fIn('m','amax','Avg. Order ≤','number',f.amax,'₹'+Math.ceil(avg[1])):'')
+      +dateIn('m','fd1','Follow-up Date From',f.fd1,fd)+dateIn('m','fd2','Follow-up Date To',f.fd2,fd)
+      +dateIn('m','lo1','Last Order From',f.lo1,lo)+dateIn('m','lo2','Last Order To',f.lo2,lo);
   }else{
-    fields=fSel('c','out','Last Outcome',[['','All'],['FIRST','First call'],...OC.map(o=>[o.id,o.l])],f.out)
-      +fSel('c','st','Status',[['','All'],['overdue','Overdue'],['today','Due today'],['sched','Scheduled'],['none','No date']],f.st)
-      +fIn('c','od1','Outcome Date From','date',f.od1)
-      +fIn('c','od2','Outcome Date To','date',f.od2);
+    const outs=list.map(c=>c.lastOut||'FIRST');
+    const sts=list.map(c=>{const d=dayMs(c.effDate);return d===null?'none':d<t0?'overdue':d===t0?'today':'sched';});
+    const od=rng(list.map(c=>dayMs(c.lastOutDate)));
+    const nf=rng(list.map(c=>nextFup(c)));
+    fields=sel('c','out','Last Outcome',[['FIRST','First call'],...OC.map(o=>[o.id,o.l])].filter(([v])=>has(outs,v)),f.out)
+      +sel('c','st','Status',[['overdue','Overdue'],['today','Due today'],['sched','Scheduled'],['none','No date']].filter(([v])=>has(sts,v)),f.st)
+      +dateIn('c','nf1','Next Follow-Up From',f.nf1,nf)+dateIn('c','nf2','Next Follow-Up To',f.nf2,nf)
+      +dateIn('c','od1','Outcome Date From',f.od1,od)+dateIn('c','od2','Outcome Date To',f.od2,od);
   }
-  return `<div class="fpanel${S.showFilters?'':' hide'}" id="fpanel"><div class="fgrid">${srch}${fields}${sortSel}</div></div>
-    <div class="frow"><span class="srch-count" id="${m?'main':'cal'}-count">${shown} of ${total} shown</span><button class="bedit" onclick="resetF('${sc}')">Reset filters</button></div>`;
+  return `<div class="fpanel${S.showFilters?'':' hide'}" id="fpanel"><div class="fgrid">${srch}${fields}${sortSel}${m?'':`<div class="fg"><label>&nbsp;</label><button class="${S.showFuture?'bapl':'bedit'}" style="width:100%;height:40px" onclick="toggleFuture()">${S.showFuture?'🙈 Hide Future Follow-ups':'📅 Show Future Follow-ups'}</button></div>`}<div class="fg"><label>&nbsp;</label><button class="bedit" style="width:100%;height:40px" onclick="resetF('${sc}')">↺ Reset filters</button></div></div></div>
+    <div class="frow"><span class="srch-count" id="${m?'main':'cal'}-count">${shown} of ${total} shown</span></div>`;
 }
 function fCount(){
   const vals=S.tab==='main'?Object.values(S.fm):Object.values(S.fc);
@@ -856,9 +957,10 @@ function setF(sc,k,v){
 }
 function resetF(sc){
   noAnim();
-  if(sc==='m'){S.fm={pay:'',trn:'',fup:'',ord:'',amin:'',amax:'',lo1:'',lo2:''};S.searchMain='';renderMain(processClients());}
-  else{S.fc={out:'',st:'',od1:'',od2:''};S.searchCalling='';renderCalling(window._pend,window._lastTiles);}
+  if(sc==='m'){S.fm={pay:'',trn:'',fup:'',ord:'',amin:'',amax:'',lo1:'',lo2:'',fd1:'',fd2:''};S.searchMain='';renderMain(processClients());}
+  else{S.fc={out:'',st:'',od1:'',od2:'',nf1:'',nf2:''};S.searchCalling='';renderCalling(window._pend,window._lastTiles);}
 }
+function toggleFuture(){noAnim();S.showFuture=!S.showFuture;renderCalling(window._pend,window._lastTiles);}
 function mobSort(sc,v){
   const[k,d]=v.split('|');noAnim();
   if(sc==='m'){S.sortKey=k;S.sortDir=d;renderMain(processClients());}
@@ -941,7 +1043,7 @@ function sortClients(clients){
 
 
 function render(){
-  document.body.classList.toggle('loading',!!S.loading);
+  document.body.classList.toggle('loading',!!S.loading&&!S.userShown);
   if(S.loading)return void(document.getElementById('app-body').innerHTML=skeletonView());
   if(S.error)return void(document.getElementById('app-body').innerHTML=`<div class="ctr"><div class="msg-card"><div style="font-size:46px;margin-bottom:14px">⚠️</div><h3>Error</h3><p>${esc(S.error)}</p><button onclick="refreshAll()" style="margin-top:20px;padding:12px 30px;background:var(--grad-prime);border:none;border-radius:10px;color:#fff;font-weight:700;cursor:pointer;font-size:15px;font-family:inherit">Retry</button></div></div>`);
   const clients=processClients();
@@ -979,7 +1081,7 @@ function renderMain(clients){
       ${td('Payment Terms',c.paymentTerms,payTag)}
       ${td('Transport Terms',c.deliveryTerms,esc(c.deliveryTerms)||'—')}
       ${td('Remarks',c.remarks,esc(c.remarks)||'—')}
-      ${S.perms.canEditClients?`<td data-label="" style="white-space:nowrap"><button class="bedit" onclick="openEditByName('${esc(c.companyName)}')">✏ Edit</button></td>`:'<td></td>'}
+      <td data-label="" style="white-space:nowrap"><button class="bedit bhist" style="margin-left:0" onclick="openHistory('main',${clients.indexOf(c)})" title="View past calls">🕘 History</button>${S.perms.canEditClients?` <button class="bedit bhist" onclick="openEditByName('${esc(c.companyName)}')">✏ Edit</button>`:''}</td>
     </tr>`;
   }).join('');
 
@@ -991,13 +1093,6 @@ function renderMain(clients){
         <div class="stit">Main Dashboard</div>
         <div class="ssub">${clients.length} clients &nbsp;·&nbsp; ${fD(pD(S.sd))} — ${fD(pD(S.ed))}</div>
       </div>
-      ${S.perms.canApplyDateFilter?`<div class="dfilt">
-        <span class="dlbl">From</span>
-        <input type="date" class="dinp" id="i-sd" value="${S.tSd}" max="${tISO()}" onchange="S.tSd=this.value">
-        <span class="dlbl">To</span>
-        <input type="date" class="dinp" id="i-ed" value="${S.tEd}" max="${tISO()}" onchange="S.tEd=this.value">
-        <button class="bapl" onclick="applyDates()">Apply Filter</button>
-      </div>`:''}
     </div>
     ${filterPanel('m',clients,mainFiltered.length,clients.length)}
   </div>
@@ -1005,17 +1100,14 @@ function renderMain(clients){
     <div class="tw">
       <table class="tbl">
         <colgroup>
-          <col style="width:16%"><col style="width:11%"><col style="width:9%">
-          <col style="width:10%"><col style="width:9%"><col style="width:10%">
-          <col style="width:8%"><col style="width:9%"><col style="width:9%">
-          <col style="width:9%">
+          <col style="width:15%"><col style="width:10%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:10%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:14%">
         </colgroup>
         <thead><tr>
           ${thS('Party Name','companyName')}${thS('Mobile No.','mobileNo')}${thS('Avg. Order','avgOrderSize')}
           ${thS('Frequency','orderFrequency')}${thS('Last Order','lastOrderDate')}${thS('Follow-up Date','callingDate')}
           <th>Payment</th><th>Transport</th><th>Remarks</th><th>Actions</th>
         </tr></thead>
-        <tbody id="main-tbody">${mainFiltered.length?rows:'<tr><td colspan="10" class="es">No matching clients.</td></tr>'||'<tr><td colspan="10" class="es">No data.</td></tr>'}</tbody>
+        <tbody id="main-tbody">${mainFiltered.length?rows:`<tr><td colspan="10" class="es">No matching clients.</td></tr>`}</tbody>
       </table>
     </div>
   </div>
@@ -1045,8 +1137,10 @@ function renderCalling(pending,tiles){
     ...Object.fromEntries(OC.map(o=>[o.id, c=>c.lastOut===o.id])),
   };
   // When ALL is active, filter from enriched; otherwise filter from pending
-  const baseList = S.calFilter==='all' ? enriched : pending;
-  const filtered  = S.calFilter ? baseList.filter(TILE_FILTERS[S.calFilter]||TILE_FILTERS.total) : pending;
+  const useEnr = S.calFilter==='all' || S.showFuture;
+  const baseList = useEnr ? enriched : pending;
+  const eligible = S.calFilter==='all' ? baseList : (S.showFuture ? baseList.filter(c=>c.effDate) : baseList);
+  const filtered  = S.calFilter ? eligible.filter(TILE_FILTERS[S.calFilter]||TILE_FILTERS.total) : eligible;
 
   // ── build tiles ──
   const allTile=`<div class="tile t-sky${S.calFilter==='all'?' flt-on':''}" onclick="setCalFilter('all')"><div class="tv">${tiles.all}</div><div class="tl">All Parties</div></div>`;
@@ -1072,7 +1166,7 @@ function renderCalling(pending,tiles){
   // Use companyName as the stable lookup key so indexOf always works
   const sortedFiltered = sortCalList(filtered);
   const searchedCal = applyCalF(searchFilter(sortedFiltered, S.searchCalling, ['companyName','mobileNo']));
-  const logSrc = S.calFilter==='all' ? 'enriched' : 'pend';
+  const logSrc = useEnr ? 'enriched' : 'pend';
 
   // Build rows using searchedCal — single source of truth, no duplicate rendering
   const calDisplayRows = searchedCal.map(c=>{
@@ -1085,8 +1179,8 @@ function renderCalling(pending,tiles){
       <td data-label="Last Outcome" style="white-space:nowrap">${outH}</td>
       <td data-label="Outcome Date" style="white-space:nowrap;color:var(--mid);font-size:13px">${c.lastOutDate?fD(pD(c.lastOutDate)):'—'}</td>
       <td data-label="Status" style="white-space:nowrap">${statusPill(c)}</td>
-      <td data-label="Next Follow-Up">${(c.lastOut==='FOLLOW_UP'&&c.lastFup)?fD(pD(c.lastFup)):'—'}</td>
-      <td data-label="">${S.perms.canLogCalls?`<button class="blg" onclick="openLogCallFrom('${logSrc}',${origIdx})">Log Call</button>`:'<span style="color:var(--dim);font-size:12px">No access</span>'}</td>
+      <td data-label="Next Follow-Up">${(c.lastOut==='FOLLOW_UP'&&c.lastFup)?fD(pD(c.lastFup)):(c.effDate&&dayMs(c.effDate)>new Date().setHours(0,0,0,0)?fD(c.effDate):'—')}</td>
+      <td data-label="">${S.perms.canLogCalls?`<button class="blg" onclick="openLogCallFrom('${logSrc}',${origIdx})">Log Call</button> <button class="bedit bhist" onclick="openHistory('${logSrc}',${origIdx})" title="View past calls">🕘 History</button>`:`<button class="bedit bhist" onclick="openHistory('${logSrc}',${origIdx})" title="View past calls">🕘 History</button>`}</td>
     </tr>`;
   }).join('');
 
@@ -1109,7 +1203,7 @@ function renderCalling(pending,tiles){
   <div class="table-scroll">
     <div class="tw">
       <table class="tbl">
-        <colgroup><col style="width:20%"><col style="width:13%"><col style="width:13%"><col style="width:9%"><col style="width:16%"><col style="width:11%"><col style="width:18%"></colgroup>
+        <colgroup><col style="width:17%"><col style="width:12%"><col style="width:11%"><col style="width:12%"><col style="width:15%"><col style="width:12%"><col style="width:21%"></colgroup>
         <thead><tr>${thS('Party Name','companyName',1)}${thS('Mobile No.','mobileNo',1)}${thS('Last Outcome','lastOut',1)}${thS('Outcome Date','lastOutDate',1)}<th>Status</th>${thS('Next Follow-Up','effDate',1)}<th>Action</th></tr></thead>
         <tbody id="cal-tbody">${calDisplayRows||`<tr><td colspan="7" class="es">${(S.searchCalling||Object.values(S.fc).some(Boolean))?'No matching calls.':S.calFilter?'No calls match this filter.':'🎉 All caught up!'}</td></tr>`}</tbody>
       </table>
@@ -1153,6 +1247,43 @@ function moveTip(cx,cy){
   tipEl.style.top=((cy+h+14>vh)?cy-h-14:cy+14)+'px';
 }
 
+
+// ─── CALL HISTORY ────────────────────────────────────────────────────────────
+function openHistory(src,idx){
+  const list=src==='main'?(window._allClients||[]):src==='enriched'?(window._enriched||[]):(window._pend||[]);
+  const c=idx>=0?list[idx]:null;if(!c)return;
+  const key=(c.companyName||'').toLowerCase().trim();
+  const logs=S.logs.filter(l=>(l.companyName||'').toLowerCase().trim()===key)
+    .sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp));
+  const fDT=t=>{const d=new Date(t);return isNaN(d)?'—':d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})+', '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});};
+  const rows=logs.map(l=>{
+    const o=oi(l.outcome);
+    let note=(l.remarks||'').trim();
+    if(l.outcome==='OTHER'&&l.otherNote)note=(('Reason: '+l.otherNote)+(note?'\n'+note:''));
+    return `<tr>
+      <td class="c" data-label="Date & Time">${fDT(l.timestamp)}</td>
+      <td class="c" data-label="Outcome"><span class="bdg ${o?o.b:''}">${esc(o?o.l:l.outcome)}</span></td>
+      <td class="c" data-label="Follow-Up Date">${l.followUpDate?fD(pD(l.followUpDate)):'—'}</td>
+      <td data-label="What we talked about"><div class="hs-note">${note?esc(note):'<span style="color:var(--text-3)">No notes</span>'}</div></td>
+    </tr>`;}).join('');
+  document.getElementById('hsbox').innerHTML=`
+    <div class="mhdr"><div><div class="mt">Call History — ${esc(c.companyName)}</div><div class="mdt">${logs.length} call${logs.length===1?'':'s'} logged</div></div><button class="ib" onclick="closeHistory()" aria-label="Close">✕</button></div>
+    <div class="mbody-h">
+      <div class="hs-sum">
+        <div class="ii"><div class="il">Mobile No.</div><div class="iv">${esc(c.mobileNo)||'—'}</div></div>
+        <div class="ii"><div class="il">Total Calls</div><div class="iv">${logs.length}</div></div>
+        <div class="ii"><div class="il">Last Call</div><div class="iv">${logs[0]?fDT(logs[0].timestamp):'—'}</div></div>
+        <div class="ii"><div class="il">Last Outcome</div><div class="iv">${logs[0]?esc(oi(logs[0].outcome)?.l||logs[0].outcome):'—'}</div></div>
+      </div>
+      ${logs.length?`<table class="hs-tbl"><colgroup><col style="width:20%"><col style="width:16%"><col style="width:14%"><col style="width:50%"></colgroup>
+        <thead><tr><th>Date &amp; Time</th><th>Outcome</th><th>Follow-Up Date</th><th>What we talked about</th></tr></thead><tbody>${rows}</tbody></table>`
+      :'<div class="hs-empty">No calls have been logged for this party yet.</div>'}
+    </div>
+    <div class="mftr"><button class="bcan" onclick="closeHistory()">Close</button></div>`;
+  document.getElementById('hsmov').style.display='flex';
+}
+function closeHistory(){document.getElementById('hsmov').style.display='none';}
+
 // ─── LOG CALL MODAL ─────────────────────────────────────────────────────────
 function openLogCall(idx){S.mc=window._pend[idx];S.mOut='';S.mFup='';S.mOther='';S.mNote='';showLogCall();}
 function openLogCallFrom(src,idx){
@@ -1178,7 +1309,7 @@ function showLogCall(){
 
   // Info grid — removed duplicate Contact tile, kept only Mobile No highlighted
   const infoH=`
-    <div class="ig" style="grid-template-columns:2fr 1fr 1fr 1fr 1fr">
+    <div class="ig ig-log">
       <div class="ii fl" style="grid-column:1/-1"><div class="il">Party Name</div><div class="iv" style="font-size:22px;font-weight:800">${esc(c.companyName)}</div></div>
       <div class="ii hl"><div class="il">📞 Mobile No.</div><div class="iv">${esc(c.mobileNo)||'—'}</div></div>
       <div class="ii"><div class="il">Avg. Order Size</div><div class="iv" style="color:var(--em)">${fINR(c.avgOrderSize)}</div></div>
@@ -1187,7 +1318,7 @@ function showLogCall(){
       <div class="ii"><div class="il">Follow-up Date</div><div class="iv">${fD(c.callingDate)}</div></div>
       <div class="ii"><div class="il">Payment Terms</div><div class="iv">${esc(c.paymentTerms)||'—'}</div></div>
       <div class="ii"><div class="il">Transport</div><div class="iv">${esc(c.deliveryTerms)||'—'}</div></div>
-      ${c.remarks?`<div class="ii" style="grid-column:span 3"><div class="il">Remarks</div><div class="iv" style="font-size:13px;color:var(--mid)">${esc(c.remarks)}</div></div>`:''}
+      ${c.remarks?`<div class="ii rem"><div class="il">Remarks</div><div class="iv" style="font-size:13px;color:var(--mid)">${esc(c.remarks)}</div></div>`:''}
     </div>`;
 
   // SKU history section
@@ -1198,7 +1329,7 @@ function showLogCall(){
     </div>`;
 
   const outH=OC.map(o=>`<button class="ob ${S.mOut===o.id?o.c:''}" onclick="setOut('${o.id}')">${o.l}</button>`).join('');
-  const fupP=S.mOut==='FOLLOW_UP'?`<div class="sp"><label>Follow-Up Date <span style="font-weight:400;text-transform:none;letter-spacing:0">(max: ${fD(pD(maxFup()))})</span></label><input type="date" value="${S.mFup}" min="${tISO()}" max="${maxFup()}" onchange="S.mFup=this.value"><p class="hint">Sundays automatically move to Monday.</p></div>`:'';
+  const fupP=S.mOut==='FOLLOW_UP'?`<div class="sp"><label>Follow-Up Date <span style="font-weight:400;text-transform:none;letter-spacing:0">(max: ${fD(pD(maxFup()))})</span></label><input type="date" value="${S.mFup}" min="${tISO()}" max="${maxFup()}" oninput="setFup(this.value)" onchange="setFup(this.value)"><p class="hint">Sundays automatically move to Monday.</p></div>`:'';
   const otherP=S.mOut==='OTHER'?`<div class="sp"><label>Cancel Reason <span style="font-weight:400;text-transform:none;letter-spacing:0">(max 50 words)</span></label><textarea rows="3" placeholder="Reason for cancellation…" oninput="handleOther(this)">${esc(S.mOther)}</textarea><p class="hint" id="wc">${wcCount(S.mOther)}/50 words</p></div>`:'';
   const dis=(!S.mOut||(S.mOut==='FOLLOW_UP'&&!S.mFup)||S.saving)?'disabled':'';
 
@@ -1212,9 +1343,10 @@ function showLogCall(){
       ${fupP}${otherP}
       <div class="na-area"><label>Remarks / Notes</label><textarea rows="2" placeholder="Any additional notes…" oninput="S.mNote=this.value">${esc(S.mNote)}</textarea></div>
     </div>
-    <div class="mftr"><button class="bcan" onclick="closeLc()">Cancel</button><button class="bsav" onclick="saveLog()" ${dis}>${S.saving?'<span class="save-ind"><span class="save-spin"></span>Saving…</span>':'Save Call Log'}</button></div>`;
+    <div class="mftr"><button class="bcan" onclick="closeLc()">Cancel</button><button class="bsav" id="lc-save" onclick="saveLog()" ${dis}>${S.saving?'<span class="save-ind"><span class="save-spin"></span>Saving…</span>':'Save Call Log'}</button></div>`;
   document.getElementById('lcmov').style.display='flex';
 }
+function setFup(v){S.mFup=v;const b=document.getElementById('lc-save');if(b)b.disabled=!(S.mOut&&(S.mOut!=='FOLLOW_UP'||S.mFup))||S.saving;}
 function wcCount(s){return s.trim().split(/\s+/).filter(Boolean).length;}
 function handleOther(el){const w=el.value.trim().split(/\s+/).filter(Boolean);if(w.length<=50){S.mOther=el.value;const wc=document.getElementById('wc');if(wc)wc.textContent=`${w.length}/50 words`;}else el.value=S.mOther;}
 function setOut(id){S.mOut=id;S.mFup='';S.mOther='';showLogCall();}
@@ -1395,6 +1527,7 @@ function updateNavVisibility(){
   if(tabCalling)tabCalling.style.display=S.perms.canViewCalling?'':'none';
   const nm=S.perms.name||S.perms.email||'';
   const rl=(S.sess&&S.sess.roleName)||S.perms.role||'';
+  S.userShown=true;document.body.classList.remove('loading');
   document.getElementById('role-name').textContent=nm||'—';
   document.getElementById('role-label').textContent=rl;
   document.getElementById('sb-av').textContent=(nm||'?').trim().charAt(0).toUpperCase();
@@ -1480,6 +1613,7 @@ function doLogin(ev){
 }
 function startApp(sess){
   S.sess=sess;S.fromHub=sess.source==='hub';
+  const sf=document.querySelector('.sb-foot');if(sf)sf.style.display=S.fromHub?'none':'';
   S.perms={...S.perms,...(sess.perms||{}),role:sess.role,email:sess.email,name:sess.name};
   document.getElementById('login').classList.remove('show');
   document.body.classList.add('authed');
